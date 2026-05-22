@@ -1,0 +1,991 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Assist - VIT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --vit-blue: #0047ab;
+            --vit-gold: #ffd700;
+            --vit-ink: #0f2747;
+            --vit-cream: #fff9ea;
+            --vit-sky: #dceeff;
+            --vit-panel: rgba(255, 255, 255, 0.88);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(255, 215, 0, 0.18), transparent 32%),
+                radial-gradient(circle at top right, rgba(0, 71, 171, 0.16), transparent 30%),
+                linear-gradient(180deg, #f8fbff 0%, #eef4fb 48%, #f8f4e8 100%);
+            background-attachment: fixed;
+            color: var(--vit-ink);
+        }
+        
+        .navbar {
+            background-color: var(--vit-blue) !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: var(--vit-gold) !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            color: white !important;
+        }
+        
+        .task-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .category-badge {
+            background-color: var(--vit-gold);
+            color: var(--vit-blue);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: white;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+        }
+        
+        .message.sent {
+            background-color: var(--vit-blue);
+            color: white;
+            margin-left: auto;
+        }
+        
+        .message.received {
+            background-color: #e9ecef;
+            color: black;
+        }
+        
+        .rating-stars {
+            color: var(--vit-gold);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .rating-stars i {
+            margin-right: 5px;
+        }
+        
+        .helper-available {
+            background-color: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: 1px solid rgba(0, 71, 171, 0.08);
+            box-shadow: 0 24px 60px rgba(15, 39, 71, 0.14);
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .leaderboard-rank {
+            width: 30px;
+            height: 30px;
+            background-color: var(--vit-gold);
+            color: var(--vit-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+        
+        .role-badge {
+            background-color: var(--vit-gold);
+            color: var(--vit-blue);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .location-select {
+            border-width: 2px;
+        }
+
+        .location-help {
+            font-size: 0.85rem;
+            color: #5f6b7a;
+        }
+        
+        optgroup {
+            font-weight: bold;
+            color: var(--vit-blue);
+        }
+
+        .hero-shell {
+            position: relative;
+            overflow: hidden;
+            border-radius: 28px;
+            padding: 3rem;
+            background:
+                linear-gradient(135deg, rgba(0, 71, 171, 0.96), rgba(20, 116, 226, 0.88)),
+                linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            color: white;
+            box-shadow: 0 24px 60px rgba(0, 71, 171, 0.24);
+        }
+
+        .hero-shell::before,
+        .hero-shell::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            pointer-events: none;
+        }
+
+        .hero-shell::before {
+            width: 280px;
+            height: 280px;
+            background: rgba(255, 215, 0, 0.22);
+            top: -80px;
+            right: -60px;
+        }
+
+        .hero-shell::after {
+            width: 220px;
+            height: 220px;
+            background: rgba(255, 255, 255, 0.08);
+            bottom: -110px;
+            left: -60px;
+        }
+
+        .glass-panel {
+            background: var(--vit-panel);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 22px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 18px 45px rgba(15, 39, 71, 0.12);
+        }
+
+        .hero-stat {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 1rem;
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 1.6rem;
+        }
+
+        .feature-card,
+        .pulse-card {
+            border: none;
+            border-radius: 20px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .feature-card:hover,
+        .pulse-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 36px rgba(15, 39, 71, 0.12);
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--vit-blue), #3aa0ff);
+            color: white;
+            font-size: 1.35rem;
+        }
+
+        .pulse-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: white;
+            margin: 0.25rem 0.35rem 0 0;
+            cursor: default;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #7a8798;
+            font-size: 0.9rem;
+            margin: 1.25rem 0;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(15, 39, 71, 0.12);
+        }
+
+        .google-slot {
+            display: flex;
+            justify-content: center;
+            min-height: 42px;
+        }
+
+        .google-fallback {
+            font-size: 0.92rem;
+            color: #627287;
+            text-align: center;
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.92rem;
+        }
+
+        .welcome-spotlight {
+            margin-top: 1.5rem;
+            padding: 1rem 1.1rem;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .section-kicker {
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        @media (max-width: 768px) {
+            .hero-shell {
+                padding: 2rem 1.35rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-shield-shaded"></i> Campus Assist
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-home">
+                            <i class="bi bi-house-door"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-requester-dashboard">
+                            <i class="bi bi-bag-plus"></i> Need Help
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-helper-dashboard">
+                            <i class="bi bi-hand-thumbs-up"></i> Can Help
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-tasks">
+                            <i class="bi bi-list-task"></i> My Tasks
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-leaderboard">
+                            <i class="bi bi-trophy"></i> Leaderboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-profile">
+                            <i class="bi bi-person"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-logout">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container mt-4" id="main-content">
+        <!-- Dynamic content will be loaded here -->
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-box-arrow-in-right"></i> Login to Campus Assist
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">VIT Email</label>
+                            <input type="email" class="form-control" id="loginEmail" placeholder="name@vitstudent.ac.in" required>
+                            <small class="text-muted">Use your VIT student email (@vitstudent.ac.in)</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="auth-links mt-3">
+                        <a href="#" id="showForgotPassword">Forgot password?</a>
+                        <span>Don't have an account? <a href="#" id="showRegister">Register</a></span>
+                    </div>
+                    <div class="auth-divider">or continue securely</div>
+                    <div class="google-slot" id="googleLoginButton"></div>
+                    <p class="google-fallback mt-2 mb-0" id="googleLoginHint"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person-plus"></i> Register for Campus Assist
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="regName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="regName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">VIT Email</label>
+                            <input type="email" class="form-control" id="regEmail" placeholder="name@vitstudent.ac.in" required>
+                            <small class="text-muted">Must be @vitstudent.ac.in</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regNumber" class="form-label">Registration Number</label>
+                            <input type="text" class="form-control" id="regNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="regPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regGender" class="form-label">Gender</label>
+                            <select class="form-control" id="regGender">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regBuilding" class="form-label">Building/Hostel</label>
+                            <select class="form-control" id="regBuilding" required>
+                                <option value="">Select your building/hostel</option>
+                                <optgroup label="Mens Hostel">
+                                    <option value="Mens Hostel A">Mens Hostel A</option>
+                                    <option value="Mens Hostel B">Mens Hostel B</option>
+                                    <option value="Mens Hostel C">Mens Hostel C</option>
+                                    <option value="Mens Hostel D">Mens Hostel D</option>
+                                    <option value="Mens Hostel E">Mens Hostel E</option>
+                                    <option value="Mens Hostel F">Mens Hostel F</option>
+                                    <option value="Mens Hostel G">Mens Hostel G</option>
+                                    <option value="Mens Hostel H">Mens Hostel H</option>
+                                    <option value="Mens Hostel J">Mens Hostel J</option>
+                                    <option value="Mens Hostel K">Mens Hostel K</option>
+                                    <option value="Mens Hostel L">Mens Hostel L</option>
+                                    <option value="Mens Hostel M">Mens Hostel M</option>
+                                    <option value="Mens Hostel N">Mens Hostel N</option>
+                                    <option value="Mens Hostel P">Mens Hostel P</option>
+                                    <option value="Mens Hostel Q">Mens Hostel Q</option>
+                                    <option value="Mens Hostel R">Mens Hostel R</option>
+                                    <option value="Mens Hostel S">Mens Hostel S</option>
+                                    <option value="Mens Hostel T">Mens Hostel T</option>
+                                </optgroup>
+                                <optgroup label="Ladies Hostel">
+                                    <option value="Ladies Hostel A">Ladies Hostel A</option>
+                                    <option value="Ladies Hostel B">Ladies Hostel B</option>
+                                    <option value="Ladies Hostel C">Ladies Hostel C</option>
+                                    <option value="Ladies Hostel D">Ladies Hostel D</option>
+                                    <option value="Ladies Hostel E">Ladies Hostel E</option>
+                                    <option value="Ladies Hostel F">Ladies Hostel F</option>
+                                    <option value="Ladies Hostel G">Ladies Hostel G</option>
+                                    <option value="Ladies Hostel H">Ladies Hostel H</option>
+                                    <option value="Ladies Hostel J">Ladies Hostel J</option>
+                                    <option value="Ladies Hostel K">Ladies Hostel K</option>
+                                    <option value="Ladies Hostel L">Ladies Hostel L</option>
+                                </optgroup>
+                                <optgroup label="Gates & Entrances">
+                                    <option value="Main Gate">Main Gate</option>
+                                    <option value="1A Gate">1A Gate</option>
+                                    <option value="VAIAL Entrance">VAIAL Entrance</option>
+                                </optgroup>
+                                <optgroup label="Academic Buildings">
+                                    <option value="Main Building">Main Building</option>
+                                    <option value="CDMM Building">CDMM Building</option>
+                                    <option value="SMV Building">SMV Building</option>
+                                    <option value="Technology Tower">Technology Tower</option>
+                                    <option value="Silver Jubilee Tower">Silver Jubilee Tower</option>
+                                    <option value="SJT Annexe">SJT Annexe</option>
+                                    <option value="Gandhi Block">Gandhi Block</option>
+                                    <option value="Pearl Research Park">Pearl Research Park</option>
+                                    <option value="PRP Annexe">PRP Annexe</option>
+                                </optgroup>
+                                <optgroup label="Food & Cafes">
+                                    <option value="Nescafe (Behind Library)">Nescafe (Behind Library)</option>
+                                    <option value="Aavin">Aavin</option>
+                                    <option value="Greenos">Greenos</option>
+                                    <option value="Foodys">Foodys</option>
+                                    <option value="SJT Foodys">SJT Foodys</option>
+                                    <option value="Foodcy Foodmall">Foodcy Foodmall</option>
+                                    <option value="Dominos">Dominos</option>
+                                    <option value="SJT Nescafe">SJT Nescafe</option>
+                                    <option value="Woodys">Woodys</option>
+                                </optgroup>
+                                <optgroup label="Shops & Services">
+                                    <option value="MGR Library">MGR Library</option>
+                                    <option value="Ganga Xerox">Ganga Xerox</option>
+                                    <option value="Allmart Gate">Allmart Gate</option>
+                                    <option value="Balaji Stores">Balaji Stores</option>
+                                    <option value="Amul">Amul</option>
+                                    <option value="Samsung">Samsung</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Register</button>
+                    </form>
+                    <div class="auth-divider">or set up with Google</div>
+                    <div class="google-slot" id="googleRegisterButton"></div>
+                    <p class="google-fallback mt-2" id="googleRegisterHint"></p>
+                    <hr>
+                    <p class="text-center">Already have an account? <a href="#" id="showLogin">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-shield-lock"></i> Recover Your Account
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Verify your identity using your VIT email, registration number, and phone number, then choose a new password.</p>
+                    <form id="forgotPasswordForm">
+                        <div class="mb-3">
+                            <label for="forgotEmail" class="form-label">VIT Email</label>
+                            <input type="email" class="form-control" id="forgotEmail" placeholder="name@vitstudent.ac.in" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="forgotRegNumber" class="form-label">Registration Number</label>
+                            <input type="text" class="form-control" id="forgotRegNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="forgotPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="forgotPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="forgotNewPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="forgotNewPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="forgotConfirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="forgotConfirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Reset Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Profile Completion Modal -->
+    <div class="modal fade" id="googleProfileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-google"></i> Finish Google Sign-In
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">Your Google account is verified. We just need your campus details once to finish creating your Campus Assist profile.</p>
+                    <form id="googleProfileForm">
+                        <div class="mb-3">
+                            <label for="googleProfileName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="googleProfileName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="googleProfileEmail" class="form-label">VIT Email</label>
+                            <input type="email" class="form-control" id="googleProfileEmail" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="googleProfileRegNumber" class="form-label">Registration Number</label>
+                            <input type="text" class="form-control" id="googleProfileRegNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="googleProfilePhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="googleProfilePhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="googleProfileGender" class="form-label">Gender</label>
+                            <select class="form-control" id="googleProfileGender">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="googleProfileBuilding" class="form-label">Building/Hostel</label>
+                            <select class="form-control" id="googleProfileBuilding" required>
+                                <option value="">Select your building/hostel</option>
+                                <optgroup label="Mens Hostel">
+                                    <option value="Mens Hostel A">Mens Hostel A</option>
+                                    <option value="Mens Hostel B">Mens Hostel B</option>
+                                    <option value="Mens Hostel C">Mens Hostel C</option>
+                                    <option value="Mens Hostel D">Mens Hostel D</option>
+                                    <option value="Mens Hostel E">Mens Hostel E</option>
+                                    <option value="Mens Hostel F">Mens Hostel F</option>
+                                    <option value="Mens Hostel G">Mens Hostel G</option>
+                                    <option value="Mens Hostel H">Mens Hostel H</option>
+                                    <option value="Mens Hostel J">Mens Hostel J</option>
+                                    <option value="Mens Hostel K">Mens Hostel K</option>
+                                    <option value="Mens Hostel L">Mens Hostel L</option>
+                                    <option value="Mens Hostel M">Mens Hostel M</option>
+                                    <option value="Mens Hostel N">Mens Hostel N</option>
+                                    <option value="Mens Hostel P">Mens Hostel P</option>
+                                    <option value="Mens Hostel Q">Mens Hostel Q</option>
+                                    <option value="Mens Hostel R">Mens Hostel R</option>
+                                    <option value="Mens Hostel S">Mens Hostel S</option>
+                                    <option value="Mens Hostel T">Mens Hostel T</option>
+                                </optgroup>
+                                <optgroup label="Ladies Hostel">
+                                    <option value="Ladies Hostel A">Ladies Hostel A</option>
+                                    <option value="Ladies Hostel B">Ladies Hostel B</option>
+                                    <option value="Ladies Hostel C">Ladies Hostel C</option>
+                                    <option value="Ladies Hostel D">Ladies Hostel D</option>
+                                    <option value="Ladies Hostel E">Ladies Hostel E</option>
+                                    <option value="Ladies Hostel F">Ladies Hostel F</option>
+                                    <option value="Ladies Hostel G">Ladies Hostel G</option>
+                                    <option value="Ladies Hostel H">Ladies Hostel H</option>
+                                    <option value="Ladies Hostel J">Ladies Hostel J</option>
+                                    <option value="Ladies Hostel K">Ladies Hostel K</option>
+                                    <option value="Ladies Hostel L">Ladies Hostel L</option>
+                                </optgroup>
+                                <optgroup label="Gates & Entrances">
+                                    <option value="Main Gate">Main Gate</option>
+                                    <option value="1A Gate">1A Gate</option>
+                                    <option value="VAIAL Entrance">VAIAL Entrance</option>
+                                </optgroup>
+                                <optgroup label="Academic Buildings">
+                                    <option value="Main Building">Main Building</option>
+                                    <option value="CDMM Building">CDMM Building</option>
+                                    <option value="SMV Building">SMV Building</option>
+                                    <option value="Technology Tower">Technology Tower</option>
+                                    <option value="Silver Jubilee Tower">Silver Jubilee Tower</option>
+                                    <option value="SJT Annexe">SJT Annexe</option>
+                                    <option value="Gandhi Block">Gandhi Block</option>
+                                    <option value="Pearl Research Park">Pearl Research Park</option>
+                                    <option value="PRP Annexe">PRP Annexe</option>
+                                </optgroup>
+                                <optgroup label="Food & Cafes">
+                                    <option value="Nescafe (Behind Library)">Nescafe (Behind Library)</option>
+                                    <option value="Aavin">Aavin</option>
+                                    <option value="Greenos">Greenos</option>
+                                    <option value="Foodys">Foodys</option>
+                                    <option value="SJT Foodys">SJT Foodys</option>
+                                    <option value="Foodcy Foodmall">Foodcy Foodmall</option>
+                                    <option value="Dominos">Dominos</option>
+                                    <option value="SJT Nescafe">SJT Nescafe</option>
+                                    <option value="Woodys">Woodys</option>
+                                </optgroup>
+                                <optgroup label="Shops & Services">
+                                    <option value="MGR Library">MGR Library</option>
+                                    <option value="Ganga Xerox">Ganga Xerox</option>
+                                    <option value="Allmart Gate">Allmart Gate</option>
+                                    <option value="Balaji Stores">Balaji Stores</option>
+                                    <option value="Amul">Amul</option>
+                                    <option value="Samsung">Samsung</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Complete Sign-In</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Task Modal -->
+    <div class="modal fade" id="createTaskModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle"></i> Create New Task
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTaskForm">
+                        <div class="mb-3">
+                            <label for="taskTitle" class="form-label">Task Title</label>
+                            <input type="text" class="form-control" id="taskTitle" placeholder="e.g., Get a printout" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskCategory" class="form-label">Category</label>
+                            <select class="form-control" id="taskCategory" required>
+                                <option value="food">🍔 Food & Snacks</option>
+                                <option value="printouts">📄 Printouts & Stationery</option>
+                                <option value="library">📚 Library</option>
+                                <option value="package">📦 Package Delivery</option>
+                                <option value="medical">💊 Medical Store</option>
+                                <option value="grocery">🛒 Grocery & Essentials</option>
+                                <option value="other">🔧 Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="taskDescription" rows="3" placeholder="Describe what you need..." required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskLocation" class="form-label">Pickup Location</label>
+                            <select class="form-control location-select" id="taskLocation" required>
+                                <optgroup label="Mens Hostel">
+                                    <option value="Mens Hostel A">Mens Hostel A</option>
+                                    <option value="Mens Hostel B">Mens Hostel B</option>
+                                    <option value="Mens Hostel C">Mens Hostel C</option>
+                                    <option value="Mens Hostel D">Mens Hostel D</option>
+                                    <option value="Mens Hostel E">Mens Hostel E</option>
+                                    <option value="Mens Hostel F">Mens Hostel F</option>
+                                    <option value="Mens Hostel G">Mens Hostel G</option>
+                                    <option value="Mens Hostel H">Mens Hostel H</option>
+                                    <option value="Mens Hostel J">Mens Hostel J</option>
+                                    <option value="Mens Hostel K">Mens Hostel K</option>
+                                    <option value="Mens Hostel L">Mens Hostel L</option>
+                                    <option value="Mens Hostel M">Mens Hostel M</option>
+                                    <option value="Mens Hostel N">Mens Hostel N</option>
+                                    <option value="Mens Hostel P">Mens Hostel P</option>
+                                    <option value="Mens Hostel Q">Mens Hostel Q</option>
+                                    <option value="Mens Hostel R">Mens Hostel R</option>
+                                    <option value="Mens Hostel S">Mens Hostel S</option>
+                                    <option value="Mens Hostel T">Mens Hostel T</option>
+                                </optgroup>
+                                <optgroup label="Ladies Hostel">
+                                    <option value="Ladies Hostel A">Ladies Hostel A</option>
+                                    <option value="Ladies Hostel B">Ladies Hostel B</option>
+                                    <option value="Ladies Hostel C">Ladies Hostel C</option>
+                                    <option value="Ladies Hostel D">Ladies Hostel D</option>
+                                    <option value="Ladies Hostel E">Ladies Hostel E</option>
+                                    <option value="Ladies Hostel F">Ladies Hostel F</option>
+                                    <option value="Ladies Hostel G">Ladies Hostel G</option>
+                                    <option value="Ladies Hostel H">Ladies Hostel H</option>
+                                    <option value="Ladies Hostel J">Ladies Hostel J</option>
+                                    <option value="Ladies Hostel K">Ladies Hostel K</option>
+                                    <option value="Ladies Hostel L">Ladies Hostel L</option>
+                                </optgroup>
+                                <optgroup label="Gates & Entrances">
+                                    <option value="Main Gate">Main Gate</option>
+                                    <option value="1A Gate">1A Gate</option>
+                                    <option value="VAIAL Entrance">VAIAL Entrance</option>
+                                </optgroup>
+                                <optgroup label="Academic Buildings">
+                                    <option value="Main Building">Main Building</option>
+                                    <option value="CDMM Building">CDMM Building</option>
+                                    <option value="SMV Building">SMV Building</option>
+                                    <option value="Technology Tower">Technology Tower</option>
+                                    <option value="Silver Jubilee Tower">Silver Jubilee Tower</option>
+                                    <option value="SJT Annexe">SJT Annexe</option>
+                                    <option value="Gandhi Block">Gandhi Block</option>
+                                    <option value="Pearl Research Park">Pearl Research Park</option>
+                                    <option value="PRP Annexe">PRP Annexe</option>
+                                </optgroup>
+                                <optgroup label="Food & Cafes">
+                                    <option value="Nescafe (Behind Library)">Nescafe (Behind Library)</option>
+                                    <option value="Aavin">Aavin</option>
+                                    <option value="Greenos">Greenos</option>
+                                    <option value="Foodys">Foodys</option>
+                                    <option value="SJT Foodys">SJT Foodys</option>
+                                    <option value="Foodcy Foodmall">Foodcy Foodmall</option>
+                                    <option value="Dominos">Dominos</option>
+                                    <option value="SJT Nescafe">SJT Nescafe</option>
+                                    <option value="Woodys">Woodys</option>
+                                </optgroup>
+                                <optgroup label="Shops & Services">
+                                    <option value="MGR Library">MGR Library</option>
+                                    <option value="Ganga Xerox">Ganga Xerox</option>
+                                    <option value="Allmart Gate">Allmart Gate</option>
+                                    <option value="Balaji Stores">Balaji Stores</option>
+                                    <option value="Amul">Amul</option>
+                                    <option value="Samsung">Samsung</option>
+                                </optgroup>
+                            </select>
+                            <div class="location-help mt-2">Choose the exact pickup point, including hostel blocks when needed.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskDestination" class="form-label">Delivery Location</label>
+                            <select class="form-control location-select" id="taskDestination" required>
+                                <optgroup label="Mens Hostel">
+                                    <option value="Mens Hostel A">Mens Hostel A</option>
+                                    <option value="Mens Hostel B">Mens Hostel B</option>
+                                    <option value="Mens Hostel C">Mens Hostel C</option>
+                                    <option value="Mens Hostel D">Mens Hostel D</option>
+                                    <option value="Mens Hostel E">Mens Hostel E</option>
+                                    <option value="Mens Hostel F">Mens Hostel F</option>
+                                    <option value="Mens Hostel G">Mens Hostel G</option>
+                                    <option value="Mens Hostel H">Mens Hostel H</option>
+                                    <option value="Mens Hostel J">Mens Hostel J</option>
+                                    <option value="Mens Hostel K">Mens Hostel K</option>
+                                    <option value="Mens Hostel L">Mens Hostel L</option>
+                                    <option value="Mens Hostel M">Mens Hostel M</option>
+                                    <option value="Mens Hostel N">Mens Hostel N</option>
+                                    <option value="Mens Hostel P">Mens Hostel P</option>
+                                    <option value="Mens Hostel Q">Mens Hostel Q</option>
+                                    <option value="Mens Hostel R">Mens Hostel R</option>
+                                    <option value="Mens Hostel S">Mens Hostel S</option>
+                                    <option value="Mens Hostel T">Mens Hostel T</option>
+                                </optgroup>
+                                <optgroup label="Ladies Hostel">
+                                    <option value="Ladies Hostel A">Ladies Hostel A</option>
+                                    <option value="Ladies Hostel B">Ladies Hostel B</option>
+                                    <option value="Ladies Hostel C">Ladies Hostel C</option>
+                                    <option value="Ladies Hostel D">Ladies Hostel D</option>
+                                    <option value="Ladies Hostel E">Ladies Hostel E</option>
+                                    <option value="Ladies Hostel F">Ladies Hostel F</option>
+                                    <option value="Ladies Hostel G">Ladies Hostel G</option>
+                                    <option value="Ladies Hostel H">Ladies Hostel H</option>
+                                    <option value="Ladies Hostel J">Ladies Hostel J</option>
+                                    <option value="Ladies Hostel K">Ladies Hostel K</option>
+                                    <option value="Ladies Hostel L">Ladies Hostel L</option>
+                                </optgroup>
+                                <optgroup label="Gates & Entrances">
+                                    <option value="Main Gate">Main Gate</option>
+                                    <option value="1A Gate">1A Gate</option>
+                                    <option value="VAIAL Entrance">VAIAL Entrance</option>
+                                </optgroup>
+                                <optgroup label="Academic Buildings">
+                                    <option value="Main Building">Main Building</option>
+                                    <option value="CDMM Building">CDMM Building</option>
+                                    <option value="SMV Building">SMV Building</option>
+                                    <option value="Technology Tower">Technology Tower</option>
+                                    <option value="Silver Jubilee Tower">Silver Jubilee Tower</option>
+                                    <option value="SJT Annexe">SJT Annexe</option>
+                                    <option value="Gandhi Block">Gandhi Block</option>
+                                    <option value="Pearl Research Park">Pearl Research Park</option>
+                                    <option value="PRP Annexe">PRP Annexe</option>
+                                </optgroup>
+                                <optgroup label="Food & Cafes">
+                                    <option value="Nescafe (Behind Library)">Nescafe (Behind Library)</option>
+                                    <option value="Aavin">Aavin</option>
+                                    <option value="Greenos">Greenos</option>
+                                    <option value="Foodys">Foodys</option>
+                                    <option value="SJT Foodys">SJT Foodys</option>
+                                    <option value="Foodcy Foodmall">Foodcy Foodmall</option>
+                                    <option value="Dominos">Dominos</option>
+                                    <option value="SJT Nescafe">SJT Nescafe</option>
+                                    <option value="Woodys">Woodys</option>
+                                </optgroup>
+                                <optgroup label="Shops & Services">
+                                    <option value="MGR Library">MGR Library</option>
+                                    <option value="Ganga Xerox">Ganga Xerox</option>
+                                    <option value="Allmart Gate">Allmart Gate</option>
+                                    <option value="Balaji Stores">Balaji Stores</option>
+                                    <option value="Amul">Amul</option>
+                                    <option value="Samsung">Samsung</option>
+                                </optgroup>
+                            </select>
+                            <div class="location-help mt-2">Delivery now supports detailed hostel block drop-offs as well as all existing campus landmarks.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskAmount" class="form-label">Approximate Cash Needed (₹)</label>
+                            <input type="number" class="form-control" id="taskAmount" min="1" placeholder="Enter an estimate" required>
+                            <small class="text-muted">This is only an estimate so the helper knows the expected spend.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskDeadline" class="form-label">Deadline</label>
+                            <input type="datetime-local" class="form-control" id="taskDeadline" required>
+                        </div>
+                        <div class="alert alert-info" id="helperCountInfo">
+                            <i class="bi bi-info-circle"></i> Estimated helpers available campus-wide: <span id="helperCount">0</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Create Task</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div class="modal fade" id="chatModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="chatTaskTitle">
+                        <i class="bi bi-chat-dots"></i> Task Chat
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="chat-container" id="chatMessages"></div>
+                    <div class="input-group mt-3">
+                        <input type="text" class="form-control" id="chatInput" placeholder="Type your message...">
+                        <button class="btn btn-primary" id="sendMessage">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-shield-lock"></i> Messages are private between you and the task participant
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div class="modal fade" id="ratingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ratingModalLabel">
+                        <i class="bi bi-star"></i> Rate Your Experience
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ratingForm">
+                        <div class="mb-3 text-center">
+                            <label class="form-label">Rating</label>
+                            <div class="rating-stars" id="ratingStars">
+                                <i class="bi bi-star" data-rating="1"></i>
+                                <i class="bi bi-star" data-rating="2"></i>
+                                <i class="bi bi-star" data-rating="3"></i>
+                                <i class="bi bi-star" data-rating="4"></i>
+                                <i class="bi bi-star" data-rating="5"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedback" class="form-label">Feedback (Optional)</label>
+                            <textarea class="form-control" id="feedback" rows="3" placeholder="Share your experience..."></textarea>
+                        </div>
+                        <input type="hidden" id="ratingTaskId">
+                        <input type="hidden" id="ratingForUser">
+                        <input type="hidden" id="selectedRating">
+                        <button type="submit" class="btn btn-primary w-100">Submit Rating</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-check-circle"></i> Confirm Action
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmMessage">Are you sure?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmAction">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="render-utils.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
